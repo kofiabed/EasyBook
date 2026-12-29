@@ -1,0 +1,1 @@
+Customer and admin shell components are defined alongside the route pages during this frontend-first stage. Shared visual primitives are in `components/`; this folder is reserved for extracting the shells as the app grows.

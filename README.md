@@ -56,6 +56,10 @@ npm.cmd run dev
 
 The API health check is `http://127.0.0.1:5000/api/health`.
 
+## Deploy to Vercel
+
+Import the repository as a **Services** project from the repository root. `vercel.json` routes `/api/*` to Flask and all other paths to the Vite frontend. Add `SUPABASE_URL` and `SUPABASE_ANON_KEY` to the Vercel project environment for the backend, and add `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_API_URL=/api` for the frontend. Use the publishable key for both anon-key variables. Do not add a service role key to the frontend.
+
 ## Double booking demonstration
 
 The database has a partial unique index on appointment date and start time for confirmed bookings. The booking RPC inserts within PostgreSQL, so two simultaneous requests for the same slot cannot both commit. A cancelled appointment no longer matches the index and releases its time.

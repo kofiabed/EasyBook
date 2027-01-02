@@ -3,11 +3,20 @@ const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL || ''
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || ''
 
 async function jsonRequest(url, options = {}) {
-  const response = await fetch(url, options)
+  let response
+  try {
+    response = await fetch(url, options)
+  } catch (error) {
+    if (error instanceof TypeError) {
+      throw new Error('Could not connect to the authentication service. Check your internet connection and Supabase project URL, then try again.')
+    }
+    throw error
+  }
   const result = await response.json().catch(() => ({}))
   if (!response.ok) {
-    const detail = result.error_description || result.error || result.message || result.msg
-    throw new Error(typeof detail === 'string' ? detail : 'The request could not be completed.')
+    const detail = [result.error_description, result.message, result.msg, result.error]
+      .find((value) => typeof value === 'string' && value.trim())
+    throw new Error(detail || `Request failed (${response.status}). Please try again.`)
   }
   return result
 }

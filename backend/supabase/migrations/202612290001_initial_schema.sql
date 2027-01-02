@@ -149,6 +149,22 @@ begin
 end;
 $$;
 
+create or replace function public.complete_appointment(p_appointment_id uuid)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare updated public.appointments;
+begin
+  if auth.uid() is null or not public.current_user_is_admin() then
+    raise exception 'not_authorized' using errcode = '42501';
+  end if;
+  update public.appointments
+  set status = 'completed'
+  where id = p_appointment_id and status = 'confirmed'
+  returning * into updated;
+  if not found then return null; end if;
+  return to_jsonb(updated);
+end;
+$$;
+
 create or replace function public.booked_slots_for_date(p_appointment_date date)
 returns table(start_time time) language plpgsql stable security definer set search_path = '' as $$
 begin
@@ -184,10 +200,12 @@ create policy settings_read_authenticated on public.company_settings for select 
 revoke all on function public.create_appointment(date,time,text,text,uuid) from public, anon;
 revoke all on function public.reschedule_appointment(uuid,uuid,date,time) from public, anon;
 revoke all on function public.cancel_appointment(uuid) from public, anon;
+revoke all on function public.complete_appointment(uuid) from public, anon;
 revoke all on function public.booked_slots_for_date(date) from public, anon;
 grant execute on function public.create_appointment(date,time,text,text,uuid) to authenticated;
 grant execute on function public.reschedule_appointment(uuid,uuid,date,time) to authenticated;
 grant execute on function public.cancel_appointment(uuid) to authenticated;
+grant execute on function public.complete_appointment(uuid) to authenticated;
 grant execute on function public.booked_slots_for_date(date) to authenticated;
 grant select on public.profiles, public.appointments, public.company_settings to authenticated;
 grant all on public.profiles, public.appointments, public.company_settings to service_role;

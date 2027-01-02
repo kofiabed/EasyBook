@@ -3,7 +3,7 @@
 from flask import Blueprint, current_app, g, jsonify, request
 from postgrest.exceptions import APIError
 
-from app.services.supabase_service import cancel_booking, db, list_appointments
+from app.services.supabase_service import cancel_booking, complete_booking, db, list_appointments
 from app.utils.auth import require_user
 
 admin_bp = Blueprint("admin", __name__)
@@ -42,6 +42,22 @@ def cancel_appointment(appointment_id):
         return jsonify({"error": "The cancellation service is unavailable. Please try again shortly."}), 503
     if not result:
         return jsonify({"error": "This appointment cannot be cancelled."}), 404
+    return jsonify({"appointment": result})
+
+
+@admin_bp.patch("/appointments/<appointment_id>/complete")
+@require_user(admin=True)
+def mark_appointment_completed(appointment_id):
+    try:
+        result = complete_booking(g.access_token, appointment_id)
+    except APIError:
+        current_app.logger.exception("Supabase rejected admin appointment completion")
+        return jsonify({"error": "We could not complete this appointment. Refresh the page and try again."}), 502
+    except Exception:
+        current_app.logger.exception("Admin appointment completion failed")
+        return jsonify({"error": "The completion service is unavailable. Please try again shortly."}), 503
+    if not result:
+        return jsonify({"error": "This appointment cannot be marked completed."}), 404
     return jsonify({"appointment": result})
 
 

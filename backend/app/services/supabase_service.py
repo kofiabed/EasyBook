@@ -60,3 +60,7 @@ def reschedule_booking(access_token, appointment_id, customer_id, date_value, st
 
 def cancel_booking(access_token, appointment_id):
     return db(access_token).rpc("cancel_appointment", {"p_appointment_id": appointment_id}).execute().data
+
+
+def complete_booking(access_token, appointment_id):
+    return db(access_token).rpc("complete_appointment", {"p_appointment_id": appointment_id}).execute().data
